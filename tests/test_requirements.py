@@ -152,6 +152,23 @@ def test_count_exceptions_fill_the_gap_up_to_the_limit():
     assert req.get_progress(d) == "2/3"
 
 
+def test_count_exceptions_without_a_shadow_floor_take_any_cleared_score():
+    # "Clear 2 18s over 760k (1E)": one of the two may score anything, but it
+    # must still be a clear. A recorded score is a clear; an unplayed chart
+    # is not.
+    d = dataset(
+        played("a", 18, 800_000),
+        played("b", 18, 600_000),
+        chart(title="c", level=18),
+    )
+    req = CountRequirement(level=18, count=2, min_score=760_000, exceptions=1)
+    assert req.is_satisfied(d)
+    assert req.get_progress(d) == "2/2"
+
+    req = CountRequirement(level=18, count=3, min_score=760_000, exceptions=1)
+    assert req.get_progress(d) == "2/3"
+
+
 def test_count_exceptions_below_the_shadow_floor_do_not_count():
     d = dataset(played("a", 18, 900_000), played("b", 18, 700_000))
     req = CountRequirement(
@@ -197,8 +214,9 @@ def test_count_display_str_appends_progress_only_when_unsatisfied():
 
 
 def test_clear_type_and_exceptions_never_co_occur():
-    # Verified against all 583 in-scope goals; guard so a future snapshot that
-    # breaks the invariant fails loudly rather than being mis-evaluated.
+    # Verified against all 660 in-scope goals (LIFE4 6.1); guard so a future
+    # snapshot that breaks the invariant fails loudly rather than being
+    # mis-evaluated.
     with pytest.raises(ValueError):
         CountRequirement(level=16, count=8, clear_type=ClearType.PERFECT, exceptions=2)
 

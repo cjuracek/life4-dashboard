@@ -408,7 +408,12 @@ class CountRequirement(Requirement, ProgressDisplay):
         if len(over) >= self.count or not self.exceptions:
             return len(over)
 
-        slack = scores[(scores >= self.exception_floor) & (scores < self.min_score)]
+        # Without a shadow floor ("Clear 7 18s over 760k (1E)") an exception
+        # may score anything, as long as it is a clear -- and every recorded
+        # score is at least a Clear lamp, so any score qualifies.
+        slack = scores[scores < self.min_score]
+        if self.exception_floor is not None:
+            slack = slack[slack >= self.exception_floor]
         return len(over) + min(len(slack), self.exceptions)
 
     def is_satisfied(self, data: "DDRDataset") -> bool:
