@@ -84,15 +84,16 @@ def count_phrase(
     clear_type: ClearType | None = None,
     min_score: int | None = None,
     or_higher: bool = False,
-    exceptions: int = 0,
+    exceptions: int | None = None,
     exception_floor: int | None = None,
 ) -> str:
-    suffix = exception_clause(exceptions, exception_floor)
+    suffix = exception_clause(exceptions or 0, exception_floor)
 
-    # The "Clear N over X" template is selected by the presence of exceptions,
-    # not by the count. Without them LIFE4 leads with the score: "750k+ 5 18s",
-    # never "Clear 5 18s over 750k".
-    if min_score is not None and clear_type is None and exceptions:
+    # The "Clear N over X" template is selected by the presence of the
+    # exceptions key, not by the count or the key's value. Without it LIFE4
+    # leads with the score: "750k+ 5 18s". With it, even at 0 (LIFE4 6.1),
+    # "Clear 10 14s over 750k". So None (absent) and 0 must stay distinct.
+    if min_score is not None and clear_type is None and exceptions is not None:
         return f"Clear {count} {level}s over {format_score(min_score)}{suffix}"
 
     if clear_type is not None:

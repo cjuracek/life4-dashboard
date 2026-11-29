@@ -16,6 +16,16 @@ def test_count_goal_with_score():
     assert str(req) == "960k+ an 18"
 
 
+def test_count_goal_with_explicit_zero_exceptions_says_clear_over():
+    # LIFE4 6.1 writes "exceptions": 0 on some count goals and renders them
+    # "Clear 10 14s over 750k". The key's presence picks the template, so
+    # absent and 0 must not collapse (cf. test_count_goal_with_score).
+    req = parse_goal(
+        {"t": "songs", "d": 14, "score": 750000, "exceptions": 0, "song_count": 10}
+    )
+    assert str(req) == "Clear 10 14s over 750k"
+
+
 def test_count_goal_with_clear_type_and_higher_diff():
     req = parse_goal(
         {

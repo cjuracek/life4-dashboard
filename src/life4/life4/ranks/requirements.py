@@ -351,7 +351,8 @@ class CountRequirement(Requirement, ProgressDisplay):
         clear_type: ClearType | None = None,
         min_score: int | None = None,
         or_higher: bool = False,
-        exceptions: int = 0,
+        # None means LIFE4 omitted the key, which changes only the wording.
+        exceptions: int | None = None,
         exception_floor: int | None = None,
     ):
         if clear_type is not None and exceptions:
