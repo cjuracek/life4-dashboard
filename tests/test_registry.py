@@ -28,32 +28,39 @@ def test_out_of_scope_tiers_are_filtered_before_validation():
 
 def test_amethyst_one_matches_the_published_requirements():
     amethyst = load_ranks()[Life4RankEnum.Amethyst][0]
+    # LIFE4 6.1, copied from the rendered Amethyst I card on
+    # life4ddr.com/rank-requirements.
     assert [str(r) for r in amethyst.requirements] == [
-        "Full Combo all 14s over 991k (14E, 980k)",
+        "Clear all 14s over 985k (20E, 975k)",
         "PFC 60 14s",
-        "LIFE4 Clear all 15s over 980k (19E, 955k)",
-        "PFC 26 15s",
+        "AAA 210 14s",
+        "Clear all 15s over 975k (30E, 950k)",
+        "PFC 10 15s",
         "AAA 120 15s",
-        "Clear all 16s over 955k (24E, 910k)",
-        "PFC 8 16s",
+        "Clear all 16s over 950k (30E, 900k)",
+        "PFC a 16",
         "AAA 60 16s",
-        "Clear all 17s over 910k (19E, 860k)",
-        "AAA 12 17s",
-        "Clear 26 18s over 810k (6E, 760k)",
-        "960k+ an 18",
+        "Clear 90 17s over 900k (20E, 850k)",
+        "AAA 10 17s",
+        "Clear 15 18s over 800k (5E, 750k)",
+        "950k+ an 18",
+        "700k+ a 19",
         "MFC a 6+",
         "SDP a 13+",
         "MA Points: 6",
-        "Earn Topaz or above on 1 Trial",
+        "Earn Amethyst or above on 1 Trial",
     ]
 
 
-def test_emerald_five_has_the_folder_average_substitution():
+def test_substitutions_load_separately_from_requirements():
+    # Emerald V carries an MA Points goal on each side, with different
+    # thresholds, so a mix-up between the two lists shows here.
     emerald_5 = load_ranks()[Life4RankEnum.Emerald][4]
-    assert emerald_5.substitutions
-    assert "PFC all 14s with a 999,700 Folder Average" in [
-        str(s) for s in emerald_5.substitutions
-    ]
+    requirements = [str(r) for r in emerald_5.requirements]
+    substitutions = [str(s) for s in emerald_5.substitutions]
+    assert "MA Points: 20" in requirements
+    assert "MA Points: 50" in substitutions
+    assert "MA Points: 50" not in requirements
 
 
 def test_total_in_scope_goal_count():
@@ -63,7 +70,7 @@ def test_total_in_scope_goal_count():
         for subranks in ranks.values()
         for r in subranks
     )
-    assert total == 583
+    assert total == 660
 
 
 def test_every_in_scope_requirement_survives_the_ui_access_path():
@@ -97,4 +104,4 @@ def test_every_in_scope_requirement_survives_the_ui_access_path():
                 req.blockers(data)
                 if not req.multiple_levels:
                     assert isinstance(req.level, int), req
-    assert evaluated == 583
+    assert evaluated == 660

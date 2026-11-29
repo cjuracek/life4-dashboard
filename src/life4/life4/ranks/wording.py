@@ -6,7 +6,7 @@ picks an article. Three reconstruction rules, three places to be quietly
 wrong.
 
 Every rule here is verified against LIFE4's own rendered output by
-tests/test_conformance.py, which checks all 583 in-scope goals. Change nothing
+tests/test_conformance.py, which checks every in-scope goal. Change nothing
 in this module without re-running it -- and if it fails, fix this module, not
 the fixture.
 """

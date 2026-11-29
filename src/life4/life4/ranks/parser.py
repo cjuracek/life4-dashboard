@@ -109,7 +109,7 @@ def parse_goal(goal: dict) -> Requirement:
         return _parse_trial(goal)
     raise GoalParseError(
         f"unsupported goal type {kind!r} in {goal!r}. 'set' and 'calories' "
-        f"goals appear only in Copper-Silver, which are out of scope because "
+        f"goals appear only in Copper and Bronze, which are out of scope because "
         f"they cannot be derived from a score sheet; supporting them needs an "
         f"unverifiable-requirement concept first."
     )
