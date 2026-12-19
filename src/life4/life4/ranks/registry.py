@@ -1,7 +1,7 @@
 """Loads the vendored LIFE4 snapshot into Life4Rank objects.
 
 Only the in-scope tiers are parsed. The filter runs *before* validation on
-purpose: Copper-Silver carry `calories` and `set` goals that the strict
+purpose: Copper and Bronze carry `calories` and `set` goals that the strict
 parser rejects, and they are out of scope precisely because neither can be
 derived from a score sheet.
 """
@@ -13,12 +13,13 @@ from importlib.resources import files
 from life4.life4.core import Life4Rank, Life4RankEnum
 from life4.life4.ranks.parser import parse_goal
 
-#: These four are a preference, not a limit. Gold, Platinum, Diamond, Cobalt,
-#: Onyx and Ruby were measured against this parser: all 325 + 219 of their
-#: goals parse, and every string they render appears verbatim in the
-#: conformance fixture. Adding a name here is the whole change.
+#: These four are a preference, not a limit. Silver, Gold, Platinum, Diamond,
+#: Cobalt, Onyx and Ruby were measured against this parser on the LIFE4 6.1
+#: snapshot: all 509 + 255 of their goals parse, and every string they render
+#: appears verbatim in the conformance fixture. Adding a name here is the
+#: whole change.
 #:
-#: Copper-Silver are a real limit -- see the module docstring.
+#: Copper and Bronze are a real limit -- see the module docstring.
 IN_SCOPE = (
     Life4RankEnum.Pearl,
     Life4RankEnum.Topaz,
@@ -27,6 +28,17 @@ IN_SCOPE = (
 )
 
 _SNAPSHOT = files("life4.life4.ranks").joinpath("data/ranks.json")
+_VERSION = files("life4.life4.ranks").joinpath("data/version.json")
+
+
+@cache
+def life4_version() -> str:
+    """The LIFE4 patch the snapshot was fetched under, e.g. "6.1".
+
+    The API response carries no version, so scripts/fetch_ranks.py records the
+    one it was told alongside the snapshot.
+    """
+    return json.loads(_VERSION.read_text(encoding="utf-8"))["life4_version"]
 
 
 @cache

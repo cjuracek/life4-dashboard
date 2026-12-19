@@ -62,7 +62,6 @@ def _parse_songs(goal: dict) -> Requirement:
         )
 
     clear_type = _clear_type(goal)
-    exceptions = goal.get("exceptions", 0)
     exception_floor = goal.get("exception_score")
 
     # The presence of song_count is the whole family split: with it, "at least
@@ -74,7 +73,9 @@ def _parse_songs(goal: dict) -> Requirement:
             clear_type=clear_type,
             min_score=goal.get("score"),
             or_higher=goal.get("higher_diff", False),
-            exceptions=exceptions,
+            # Not defaulted to 0: an explicit 0 renders differently from an
+            # absent key. See wording.count_phrase.
+            exceptions=goal.get("exceptions"),
             exception_floor=exception_floor,
         )
 
@@ -83,7 +84,7 @@ def _parse_songs(goal: dict) -> Requirement:
         clear_type=clear_type,
         min_score=goal.get("score"),
         average_score=goal.get("average_score"),
-        exceptions=exceptions,
+        exceptions=goal.get("exceptions", 0),
         exception_floor=exception_floor,
     )
 
@@ -108,7 +109,7 @@ def parse_goal(goal: dict) -> Requirement:
         return _parse_trial(goal)
     raise GoalParseError(
         f"unsupported goal type {kind!r} in {goal!r}. 'set' and 'calories' "
-        f"goals appear only in Copper-Silver, which are out of scope because "
+        f"goals appear only in Copper and Bronze, which are out of scope because "
         f"they cannot be derived from a score sheet; supporting them needs an "
         f"unverifiable-requirement concept first."
     )

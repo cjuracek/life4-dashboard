@@ -211,15 +211,15 @@ def test_unplayed_title_counts_the_charts():
     assert report(unplayed=23).unplayed_title() == "Unplayed — 23 charts"
 
 
-def test_exceptions_title_shows_the_budget_and_any_overrun():
-    assert report(exceptions_used=9, exceptions_allowed=12).exceptions_title() == (
-        "Exceptions — 9 used / 12 allowed"
+def test_exceptions_budget_shows_used_over_allowed_and_any_overrun():
+    assert report(exceptions_used=9, exceptions_allowed=12).exceptions_budget() == (
+        "9 / 12"
     )
-    assert report(exceptions_used=12, exceptions_allowed=12).exceptions_title() == (
-        "Exceptions — 12 used / 12 allowed"
+    assert report(exceptions_used=12, exceptions_allowed=12).exceptions_budget() == (
+        "12 / 12"
     )
-    assert report(exceptions_used=14, exceptions_allowed=12).exceptions_title() == (
-        "Exceptions — 14 used / 12 allowed (2 over)"
+    assert report(exceptions_used=14, exceptions_allowed=12).exceptions_budget() == (
+        "14 / 12 (2 over)"
     )
 
 

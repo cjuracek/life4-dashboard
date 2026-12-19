@@ -114,6 +114,12 @@ def _section(title: str, *, expanded: bool):
     return st.expander(f"**{title}**", expanded=expanded, type="compact")
 
 
+def _exceptions_title(report: BlockerReport) -> str:
+    # Green while the allowance covers every exception, red once it does not.
+    color = "red" if report.over_budget else "green"
+    return f"Exceptions — :{color}[{report.exceptions_budget()}]"
+
+
 _ALL = "All"
 
 
@@ -154,11 +160,11 @@ def _blocker_dialog(report: BlockerReport) -> None:
         return
     if report.exception_rows.empty:
         # No table to title, but the budget is still worth seeing.
-        st.caption(f"**{report.exceptions_title()}**")
+        st.caption(f"**{_exceptions_title(report)}**")
         return
     # Under budget nothing in the pool has to change, so it starts closed;
     # over budget the player has to pick from it, so it opens.
-    with _section(report.exceptions_title(), expanded=report.over_budget):
+    with _section(_exceptions_title(report), expanded=report.over_budget):
         _blocker_table(_exceptions_to_show(report))
 
 

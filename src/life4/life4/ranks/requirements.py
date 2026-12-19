@@ -228,14 +228,12 @@ class BlockerReport:
     def required_title(self) -> str:
         return f"Required — {self._joined([self._played_part()])}"
 
-    def exceptions_title(self) -> str:
-        title = (
-            f"Exceptions — {self.exceptions_used} used / "
-            f"{self.exceptions_allowed} allowed"
-        )
+    def exceptions_budget(self) -> str:
+        """Used over allowed. The UI colours it by over_budget."""
+        budget = f"{self.exceptions_used} / {self.exceptions_allowed}"
         if self.over_budget:
-            title += f" ({self.exceptions_used - self.exceptions_allowed} over)"
-        return title
+            budget += f" ({self.exceptions_used - self.exceptions_allowed} over)"
+        return budget
 
     def header_lines(self) -> list[str]:
         lines = []
@@ -351,7 +349,8 @@ class CountRequirement(Requirement, ProgressDisplay):
         clear_type: ClearType | None = None,
         min_score: int | None = None,
         or_higher: bool = False,
-        exceptions: int = 0,
+        # None means LIFE4 omitted the key, which changes only the wording.
+        exceptions: int | None = None,
         exception_floor: int | None = None,
     ):
         if clear_type is not None and exceptions:
@@ -407,7 +406,12 @@ class CountRequirement(Requirement, ProgressDisplay):
         if len(over) >= self.count or not self.exceptions:
             return len(over)
 
-        slack = scores[(scores >= self.exception_floor) & (scores < self.min_score)]
+        # Without a shadow floor ("Clear 7 18s over 760k (1E)") an exception
+        # may score anything, as long as it is a clear -- and every recorded
+        # score is at least a Clear lamp, so any score qualifies.
+        slack = scores[scores < self.min_score]
+        if self.exception_floor is not None:
+            slack = slack[slack >= self.exception_floor]
         return len(over) + min(len(slack), self.exceptions)
 
     def is_satisfied(self, data: "DDRDataset") -> bool:
@@ -418,7 +422,8 @@ class CountRequirement(Requirement, ProgressDisplay):
 
     def display_str(self, data: "DDRDataset") -> str:
         text = str(self)
-        if self.is_satisfied(data):
+        # Out of one, "(0/1)" says nothing the unticked checkbox does not.
+        if self.count == 1 or self.is_satisfied(data):
             return text
         return f"{text} ({self.get_progress(data)})"
 
