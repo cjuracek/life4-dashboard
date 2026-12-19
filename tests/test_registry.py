@@ -1,7 +1,13 @@
 from conftest import chart, dataset
 
 from life4.life4.core import Life4RankEnum
-from life4.life4.ranks.registry import IN_SCOPE, load_ranks
+from life4.life4.ranks.registry import IN_SCOPE, life4_version, load_ranks
+
+
+def test_life4_version_names_the_vendored_patch():
+    # The API carries no version, so scripts/fetch_ranks.py records it beside
+    # the snapshot. Bump this literal in the same commit as the new snapshot.
+    assert life4_version() == "6.1"
 
 
 def test_scope_is_pearl_through_emerald():

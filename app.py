@@ -6,10 +6,19 @@ from life4.data.loaders import GoogleSheetLoader
 from life4.data.merge import merge_scores
 from life4.ddr import DDRDataset
 from life4.life4.core import Life4RankEnum, Life4Trial
-from life4.life4.ranks.registry import IN_SCOPE, load_ranks
+from life4.life4.ranks.registry import IN_SCOPE, life4_version, load_ranks
 from life4.life4_ui import Life4RankDisplay
 
-st.set_page_config(layout="wide")
+# The version lives in the ⋮ menu's About dialog: worth finding, not worth
+# a line on the page.
+st.set_page_config(
+    layout="wide",
+    menu_items={
+        "About": (
+            f"Rank requirements: [LIFE4](https://life4ddr.com/) patch {life4_version()}"
+        )
+    },
+)
 
 
 @st.cache_data(ttl=600, refresh_mode="background")

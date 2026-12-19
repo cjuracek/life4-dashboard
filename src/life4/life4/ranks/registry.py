@@ -28,6 +28,17 @@ IN_SCOPE = (
 )
 
 _SNAPSHOT = files("life4.life4.ranks").joinpath("data/ranks.json")
+_VERSION = files("life4.life4.ranks").joinpath("data/version.json")
+
+
+@cache
+def life4_version() -> str:
+    """The LIFE4 patch the snapshot was fetched under, e.g. "6.1".
+
+    The API response carries no version, so scripts/fetch_ranks.py records the
+    one it was told alongside the snapshot.
+    """
+    return json.loads(_VERSION.read_text(encoding="utf-8"))["life4_version"]
 
 
 @cache
