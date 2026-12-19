@@ -228,14 +228,12 @@ class BlockerReport:
     def required_title(self) -> str:
         return f"Required — {self._joined([self._played_part()])}"
 
-    def exceptions_title(self) -> str:
-        title = (
-            f"Exceptions — {self.exceptions_used} used / "
-            f"{self.exceptions_allowed} allowed"
-        )
+    def exceptions_budget(self) -> str:
+        """Used over allowed. The UI colours it by over_budget."""
+        budget = f"{self.exceptions_used} / {self.exceptions_allowed}"
         if self.over_budget:
-            title += f" ({self.exceptions_used - self.exceptions_allowed} over)"
-        return title
+            budget += f" ({self.exceptions_used - self.exceptions_allowed} over)"
+        return budget
 
     def header_lines(self) -> list[str]:
         lines = []
@@ -424,7 +422,8 @@ class CountRequirement(Requirement, ProgressDisplay):
 
     def display_str(self, data: "DDRDataset") -> str:
         text = str(self)
-        if self.is_satisfied(data):
+        # Out of one, "(0/1)" says nothing the unticked checkbox does not.
+        if self.count == 1 or self.is_satisfied(data):
             return text
         return f"{text} ({self.get_progress(data)})"
 

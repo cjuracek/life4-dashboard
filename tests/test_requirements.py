@@ -213,6 +213,16 @@ def test_count_display_str_appends_progress_only_when_unsatisfied():
     assert CountRequirement(level=18, count=3).display_str(d) == "Clear 3 18s (1/3)"
 
 
+def test_a_count_of_one_never_shows_progress():
+    # "MFC a 12+ (0/1)" says nothing the unticked checkbox does not.
+    d = dataset(played("a", 12, 900_000))
+    req = CountRequirement(
+        level=12, count=1, clear_type=ClearType.MARVELOUS, or_higher=True
+    )
+    assert not req.is_satisfied(d)
+    assert req.display_str(d) == "MFC a 12+"
+
+
 def test_clear_type_and_exceptions_never_co_occur():
     # Verified against all 660 in-scope goals (LIFE4 6.1); guard so a future
     # snapshot that breaks the invariant fails loudly rather than being
